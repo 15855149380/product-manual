@@ -1,0 +1,1223 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>红福人家 · 产品操作明细手册</title>
+  <style>
+    :root {
+      --red: #c0392b;
+      --red-light: #e74c3c;
+      --orange: #e67e22;
+      --bg: #fdf6f0;
+      --card: #ffffff;
+      --border: #f0e0d0;
+      --text: #2c2c2c;
+      --muted: #7f8c8d;
+      --tag-bg: #fdebd0;
+      --tag-text: #c0392b;
+      --edit-bg: #fffbe6;
+      --edit-border: #f0c040;
+      --shadow: 0 2px 12px rgba(0,0,0,0.08);
+      --shadow-hover: 0 6px 24px rgba(192,57,43,0.15);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "PingFang SC", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* ===== 顶部导航 ===== */
+    header {
+      background: linear-gradient(135deg, #c0392b 0%, #922b21 100%);
+      color: #fff;
+      padding: 20px 24px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 16px rgba(192,57,43,0.3);
+    }
+    .header-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+    .header-title {
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      margin-bottom: 12px;
+    }
+    .header-subtitle {
+      font-size: 12px;
+      opacity: 0.8;
+      margin-top: -8px;
+      margin-bottom: 12px;
+    }
+
+    /* 搜索框 */
+    .search-wrap {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    #searchInput {
+      flex: 1;
+      padding: 10px 16px;
+      border-radius: 24px;
+      border: none;
+      font-size: 14px;
+      outline: none;
+      background: rgba(255,255,255,0.95);
+      color: #333;
+      box-shadow: inset 0 1px 4px rgba(0,0,0,0.1);
+    }
+    #searchInput::placeholder { color: #aaa; }
+    .search-count {
+      font-size: 12px;
+      opacity: 0.85;
+      white-space: nowrap;
+      min-width: 70px;
+    }
+
+    /* 分类筛选 */
+    .filter-bar {
+      max-width: 1100px;
+      margin: 14px auto 0;
+      padding: 0 8px;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .filter-btn {
+      padding: 5px 14px;
+      border-radius: 20px;
+      border: 1.5px solid rgba(255,255,255,0.5);
+      background: transparent;
+      color: rgba(255,255,255,0.9);
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .filter-btn:hover, .filter-btn.active {
+      background: #fff;
+      color: var(--red);
+      border-color: #fff;
+      font-weight: 600;
+    }
+
+    /* ===== 主内容区 ===== */
+    main {
+      max-width: 1100px;
+      margin: 20px auto;
+      padding: 0 16px;
+    }
+
+    .section-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--red);
+      margin: 20px 0 12px;
+      padding-left: 10px;
+      border-left: 3px solid var(--red);
+    }
+
+    /* 提示条 */
+    .tips-bar {
+      background: #fff8e1;
+      border: 1px solid #ffe082;
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 12.5px;
+      color: #795548;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* ===== 产品卡片 ===== */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      transition: box-shadow 0.25s, transform 0.2s;
+      display: flex;
+      flex-direction: column;
+    }
+    .card:hover {
+      box-shadow: var(--shadow-hover);
+      transform: translateY(-2px);
+    }
+    .card.hidden { display: none; }
+
+    .card-header {
+      background: linear-gradient(135deg, #fdebd0, #fdf0e6);
+      padding: 14px 16px 10px;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .card-icon {
+      font-size: 26px;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+    .card-meta { flex: 1; }
+    .card-name {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--red);
+      margin-bottom: 4px;
+    }
+    .card-tags {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+    .tag {
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 10px;
+      background: var(--tag-bg);
+      color: var(--tag-text);
+      font-weight: 500;
+    }
+    .tag.green { background: #e8f5e9; color: #2e7d32; }
+    .tag.blue { background: #e3f2fd; color: #1565c0; }
+    .tag.orange { background: #fff3e0; color: #e65100; }
+
+    .card-body { padding: 14px 16px; flex: 1; }
+
+    /* 操作步骤 */
+    .steps-title {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 8px;
+    }
+    .step-list { list-style: none; }
+    .step-item {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 10px;
+      align-items: flex-start;
+    }
+    .step-num {
+      width: 22px;
+      height: 22px;
+      background: var(--red);
+      color: #fff;
+      border-radius: 50%;
+      font-size: 11px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+    .step-text {
+      font-size: 13.5px;
+      line-height: 1.65;
+      color: #333;
+    }
+    .step-text .highlight {
+      color: var(--red);
+      font-weight: 600;
+    }
+    .step-text .tip {
+      color: var(--orange);
+      font-size: 12px;
+    }
+
+    /* 配比信息 */
+    .ratio-box {
+      background: #fef9f0;
+      border: 1px dashed #f0b060;
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-top: 10px;
+      font-size: 12.5px;
+      color: #7b4f20;
+    }
+    .ratio-box strong { color: #c0392b; }
+
+    /* 编辑区 */
+    .card-footer {
+      padding: 10px 16px 14px;
+      border-top: 1px solid var(--border);
+    }
+    .edit-label {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-bottom: 5px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .edit-area {
+      width: 100%;
+      min-height: 60px;
+      border: 1px solid var(--edit-border);
+      border-radius: 6px;
+      padding: 8px 10px;
+      font-size: 13px;
+      font-family: inherit;
+      background: var(--edit-bg);
+      color: #444;
+      resize: vertical;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .edit-area:focus { border-color: var(--red); }
+    .edit-area::placeholder { color: #bbb; }
+
+    /* 统计 */
+    .stats-bar {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+    .stat-chip {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 5px 14px;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+    .stat-chip span { color: var(--red); font-weight: 700; }
+
+    /* 无结果 */
+    .no-result {
+      text-align: center;
+      padding: 60px 20px;
+      color: var(--muted);
+      display: none;
+    }
+    .no-result .icon { font-size: 48px; margin-bottom: 12px; }
+
+    /* 滚动到顶部 */
+    #backTop {
+      position: fixed;
+      right: 20px;
+      bottom: 30px;
+      width: 42px;
+      height: 42px;
+      background: var(--red);
+      color: #fff;
+      border: none;
+      border-radius: 50%;
+      font-size: 18px;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(192,57,43,0.4);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 200;
+      transition: opacity 0.2s;
+    }
+    #backTop:hover { background: #922b21; }
+
+    /* 响应式 */
+    @media (max-width: 600px) {
+      .grid { grid-template-columns: 1fr; }
+      header { padding: 14px 14px 12px; }
+      .header-title { font-size: 18px; }
+    }
+
+    /* 高亮 */
+    .hl { background: #ffef9a; border-radius: 3px; padding: 0 2px; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="header-title">🍲 红福人家 · 产品操作明细手册</div>
+    <div class="header-subtitle">专业复合调味料 · 操作标准 · 可编辑备注</div>
+    <div class="search-wrap">
+      <input id="searchInput" type="text" placeholder="🔍 搜索产品名称、操作步骤、关键词…" oninput="doSearch(this.value)">
+      <span class="search-count" id="searchCount">共 <b id="total">0</b> 款</span>
+    </div>
+  </div>
+  <div class="filter-bar" id="filterBar"></div>
+</header>
+
+<main>
+  <div class="tips-bar">
+    💡 <span>所有卡片下方均有<strong>「备注编辑框」</strong>，可随时记录门店心得、调整比例等信息，刷新前数据保留在本地。</span>
+  </div>
+  <div class="stats-bar" id="statsBar"></div>
+  <div class="grid" id="grid"></div>
+  <div class="no-result" id="noResult">
+    <div class="icon">🔎</div>
+    <div>未找到匹配产品，换个关键词试试吧</div>
+  </div>
+</main>
+
+<button id="backTop" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+
+<script>
+// ===================== 产品数据 =====================
+const products = [
+  {
+    id: 1,
+    name: "香辣烤鱼调料 180g",
+    category: "烤鱼系列",
+    icon: "🐟",
+    tags: ["香辣", "180g", "2-3斤鱼"],
+    ratio: "180g调料 + 270ml清水 | 适配2斤左右的鱼",
+    steps: [
+      {
+        title: "备菜",
+        text: "准备<span class='highlight'>2斤左右的鱼</span>（草鱼、鲈鱼、罗非鱼均可），从背部剖开，使鱼能平铺受热均匀。自备藕片、土豆、洋葱丝、鲜红椒等素菜约<span class='highlight'>1斤</span>，切好备用。",
+        tip: "💡 背部剖开而非腹部，可保留鱼腹脂肪，成品更香嫩。"
+      },
+      {
+        title: "腌鱼",
+        text: "将鱼身内外均匀抹上：<span class='highlight'>料酒20g、食用盐3-5g、胡椒粉少许、葱丝姜片各适量</span>，抹匀后腌制<span class='highlight'>10-15分钟</span>。",
+        tip: "💡 腌制时间不宜过短，充分入味可有效去腥；盐量根据口味微调。"
+      },
+      {
+        title: "熟制素菜",
+        text: "将藕片、土豆等素菜<span class='highlight'>水煮或油炸至八成熟</span>（不要完全熟透），铺在烤鱼盘底部，留出放鱼的空间。",
+        tip: "💡 八成熟的素菜后续淋上热料汁还会继续受热，完全熟透后口感会过烂。"
+      },
+      {
+        title: "烤鱼",
+        text: "将腌好的鱼用<span class='highlight'>烤箱（200°C，20-25分钟）、炭火（中火烤10-15分钟，注意翻面）、或油炸（六七成热油，炸至表皮金黄）</span>三种方式之一烤熟，放在素菜上。",
+        tip: "💡 炭烤风味最正宗；烤箱注意提前预热；油炸时油温不要过高，避免外焦内生。"
+      },
+      {
+        title: "炒料出汁",
+        text: "锅中放<span class='highlight'>植物油约100g</span>，大火烧至七八成热，放入葱姜蒜少量爆香（约30秒），<span class='highlight'>转小火</span>放入本品<span class='highlight'>180g</span>翻炒出红油（约1-2分钟），再加入<span class='highlight'>270ml清水</span>大火煮沸。",
+        tip: "💡 小火炒料是关键，避免糊底、保留香气；清水可换成骨汤提升层次感。"
+      },
+      {
+        title: "出餐",
+        text: "将热料汁均匀淋在烤鱼和素菜表面，撒上<span class='highlight'>葱花、香菜</span>即可上桌。如喜辣可额外撒少许小米辣。",
+        tip: ""
+      }
+    ]
+  },
+  {
+    id: 2,
+    name: "蒜香烤鱼调料（微辣）180g",
+    category: "烤鱼系列",
+    icon: "🐟",
+    tags: ["微辣", "蒜香", "180g"],
+    ratio: "180g调料 + 270ml清水 | 适配2斤左右的鱼",
+    steps: [
+      {
+        title: "备菜",
+        text: "准备<span class='highlight'>2斤左右的鱼</span>，从背部剖开。配菜可选藕片、土豆、洋葱丝、豆腐等，切好备用。",
+        tip: "💡 蒜香口味与莲藕、豆腐搭配尤为出色。"
+      },
+      {
+        title: "腌鱼",
+        text: "将鱼抹上<span class='highlight'>料酒20g、食用盐3-5g、胡椒粉少许、葱丝姜片</span>，腌制<span class='highlight'>10-15分钟</span>。",
+        tip: "💡 可额外加入少量生抽提鲜，去腥效果更好。"
+      },
+      {
+        title: "熟制素菜",
+        text: "将素菜水煮或油炸至<span class='highlight'>八成熟</span>，铺入烤鱼盘底。",
+        tip: ""
+      },
+      {
+        title: "烤鱼",
+        text: "烤箱200°C预热后烤制<span class='highlight'>20-25分钟</span>至表皮金黄，或炭烤10-15分钟。将烤好的鱼放置素菜上。",
+        tip: ""
+      },
+      {
+        title: "炒料出汁",
+        text: "锅中放<span class='highlight'>植物油100g</span>烧热，<span class='highlight'>小火</span>放入本品<span class='highlight'>180g</span>翻炒出香（此步骤蒜香会充分释放），加入<span class='highlight'>270ml清水</span>煮沸成料汁。",
+        tip: "💡 蒜香调料中蒜粒较多，小火慢炒可充分激发蒜香，避免大火炒糊变苦。"
+      },
+      {
+        title: "出餐",
+        text: "热料汁均匀淋在鱼身，撒葱花、香菜，可加少量白芝麻增香点缀。",
+        tip: ""
+      }
+    ]
+  },
+  {
+    id: 3,
+    name: "豆豉烤鱼调料 180g",
+    category: "烤鱼系列",
+    icon: "🐟",
+    tags: ["豆豉香", "180g", "炭烤推荐"],
+    ratio: "180g调料 | 适配800g-1kg的鱼",
+    steps: [
+      {
+        title: "备菜",
+        text: "将<span class='highlight'>800g左右的鱼</span>（草鱼、鲤鱼均可）清理干净，用刀在鱼背上<span class='highlight'>斜划3-4刀</span>（间隔约3cm），便于入味。自备藕片、洋葱丝、鲜红椒切段。",
+        tip: "💡 划刀口要到骨头边缘，这样腌制时调料能深入鱼肉内部，彻底去腥入味。"
+      },
+      {
+        title: "腌鱼",
+        text: "将鱼内外均匀抹上<span class='highlight'>料酒20g、食用盐3-5g、葱丝姜丝</span>，腌制<span class='highlight'>15分钟</span>（比其他口味稍长，豆豉味道较浓，需要更充分的基础底味）。",
+        tip: "💡 腌制时可将葱姜塞入鱼腹和划刀口中，去腥更彻底。"
+      },
+      {
+        title: "炭烤",
+        text: "将腌好的鱼放在<span class='highlight'>烤架上</span>，中火炭烤，先烤去表面水分（约3-5分钟），再<span class='highlight'>均匀涮上菜油</span>继续烤至表皮焦香、鱼肉熟透（约再烤10分钟），装入烤鱼盘中。",
+        tip: "💡 涮油是炭烤的关键步骤：先去水再涮油，可形成焦香表皮，锁住鱼肉水分不干柴。"
+      },
+      {
+        title: "炒配菜出汁",
+        text: "锅中放<span class='highlight'>植物油100g</span>烧热，先放准备好的<span class='highlight'>蔬菜（藕片、洋葱、红椒）大火翻炒断生</span>（约2分钟），再加入本品<span class='highlight'>180g小火翻炒香</span>（约1-2分钟），不需要再另加水，直接炒至出油、香气四溢。",
+        tip: "💡 豆豉烤鱼的特点是将菜与料一起炒，比先炒料再加水的方式更入味，菜品带豆豉香气。"
+      },
+      {
+        title: "出餐",
+        text: "将炒好的配菜料汁直接淋浇在烤鱼表面，撒上<span class='highlight'>葱花或香菜</span>即可上桌。",
+        tip: ""
+      }
+    ]
+  },
+  {
+    id: 4,
+    name: "麻辣烤鱼调料 180g",
+    category: "烤鱼系列",
+    icon: "🐟",
+    tags: ["麻辣", "180g", "2-3斤鱼"],
+    ratio: "180g调料 + 300ml清水 | 适配2-3斤鱼",
+    steps: [
+      {
+        title: "腌鱼",
+        text: "将<span class='highlight'>2-3斤的鱼</span>洗净，背部剖开，加<span class='highlight'>料酒20g、盐5g、淀粉少量</span>，腌制<span class='highlight'>15-20分钟</span>。",
+        tip: "💡 加少量淀粉可使鱼皮在烤/炸时更脆，且嫩化鱼肉，减少失水。"
+      },
+      {
+        title: "炸熟配菜",
+        text: "将喜欢的素菜（土豆、藕片、豆腐等）切好洗净，放入<span class='highlight'>六成热的油锅中炸熟捞出</span>，装盘备用。",
+        tip: "💡 麻辣风味适合搭配耐烫的根茎类蔬菜；豆腐类食材建议先过水烫一下再炸，避免溅油。"
+      },
+      {
+        title: "熟制鱼",
+        text: "将腌制好的鱼放入<span class='highlight'>油锅（六七成热）炸至金黄</span>后放入烤盘（或直接炭烤、烤箱200°C约20分钟），放置于素菜之上。",
+        tip: ""
+      },
+      {
+        title: "炒料出汁",
+        text: "锅内放<span class='highlight'>植物油80-100g</span>加热，<span class='highlight'>小火</span>放入本品<span class='highlight'>180g</span>翻炒出红油（约1-2分钟），加入<span class='highlight'>300ml清水</span>大火烧开。",
+        tip: "💡 300ml清水（约六两）是标准配比，汤汁浓稠不稀薄；如追求更浓郁可减至250ml。"
+      },
+      {
+        title: "出餐",
+        text: "料汁均匀淋在鱼和素菜表面，撒上<span class='highlight'>葱花或香菜</span>即可。嗜辣者可额外加小米辣圈点缀。",
+        tip: ""
+      }
+    ]
+  },
+  {
+    id: 5,
+    name: "孜然烤鱼调料 180g",
+    category: "烤鱼系列",
+    icon: "🐟",
+    tags: ["孜然", "新疆风味", "180g"],
+    ratio: "180g调料 + 300ml清水 | 适配2-3斤鱼",
+    steps: [
+      {
+        title: "腌鱼",
+        text: "将<span class='highlight'>2-3斤的鱼</span>洗净背部剖开，加<span class='highlight'>料酒20g、盐5g、淀粉少量</span>，腌制<span class='highlight'>15-20分钟</span>。",
+        tip: "💡 孜然风味豪放，腌制时可额外加少许孜然粉增加底香，风味更立体。"
+      },
+      {
+        title: "炸熟配菜",
+        text: "土豆、洋葱、青椒等素菜切好，放入<span class='highlight'>六成热油锅炸熟捞出</span>备用。",
+        tip: "💡 孜然烤鱼搭配洋葱最经典，烤熟的洋葱自然出甜味，与孜然香气完美融合。"
+      },
+      {
+        title: "熟制鱼",
+        text: "腌好的鱼油炸至金黄或炭烤熟透，放入含素菜的烤盘。",
+        tip: ""
+      },
+      {
+        title: "炒料出汁",
+        text: "锅内放油加热，<span class='highlight'>小火</span>放入本品<span class='highlight'>180g</span>小火翻炒2分钟，加<span class='highlight'>300ml清水</span>大火烧开成料汁。",
+        tip: "💡 孜然调料不宜大火炒制，会使孜然焦糊变苦，失去特有的香气。"
+      },
+      {
+        title: "出餐",
+        text: "料汁淋在鱼上，撒葱花或香菜，可额外撒少许<span class='highlight'>孜然粉+辣椒面</span>增香提味。",
+        tip: ""
+      }
+    ]
+  },
+  {
+    id: 6,
+    name: "蒜香不辣烤鱼调料 120g",
+    category: "烤鱼系列",
+    icon: "🐟",
+    tags: ["不辣", "蒜香", "120g", "老人小孩适用"],
+    ratio: "120g调料 + 250ml清水 | 植物油80g | 适配1.5斤鱼",
+    steps: [
+      {
+        title: "备菜",
+        text: "准备<span class='highlight'>1.5斤左右的鱼</span>（小型鲈鱼、鲫鱼效果尤佳），背部剖开。自备藕片、土豆、洋葱丝、鲜红椒等素菜<span class='highlight'>约1斤</span>，切好备用。",
+        tip: "💡 不辣款特别适合家庭聚餐或老人小孩，鱼的大小建议1-1.5斤，口感最嫩。"
+      },
+      {
+        title: "腌鱼",
+        text: "鱼身内外均匀抹上<span class='highlight'>料酒15g、食用盐3g、胡椒粉少许、葱丝姜片</span>，腌制<span class='highlight'>10分钟</span>。",
+        tip: ""
+      },
+      {
+        title: "熟制素菜",
+        text: "素菜水煮或油炸至<span class='highlight'>八成熟</span>，铺入烤盘底部。",
+        tip: ""
+      },
+      {
+        title: "烤鱼",
+        text: "烤箱<span class='highlight'>180-200°C烤20分钟</span>，或炭烤10-12分钟至熟。烤好放素菜上。",
+        tip: "💡 小鱼烤制时间较短，注意不要过度烤制，以免肉质变柴。"
+      },
+      {
+        title: "炒料出汁",
+        text: "锅中放<span class='highlight'>植物油80g</span>烧至七八成热，放入少量葱姜蒜爆香，<span class='highlight'>转小火</span>加入本品<span class='highlight'>120g</span>翻炒出香气，加入<span class='highlight'>250ml清水</span>大火煮沸。",
+        tip: "💡 用量比180g款减少，水量同步减少至250ml，保持正确的料水比例。"
+      },
+      {
+        title: "出餐",
+        text: "料汁淋鱼，撒葱花香菜。不辣款可加少量白芝麻点缀，清香怡人。",
+        tip: ""
+      }
+    ]
+  },
+  {
+    id: 7,
+    name: "孜然烤鱼调料 120g",
+    category: "烤鱼系列",
+    icon: "🐟",
+    tags: ["孜然", "120g", "1.5斤鱼"],
+    ratio: "120g调料 + 250ml清水 | 适配1.5斤鱼",
+    steps: [
+      {
+        title: "备菜腌鱼",
+        text: "准备<span class='highlight'>1.5斤左右的鱼</span>，背部剖开，加<span class='highlight'>料酒15g、盐3g、淀粉少量</span>腌制<span class='highlight'>10-15分钟</span>。素菜（土豆、洋葱）切好备用。",
+        tip: ""
+      },
+      {
+        title: "炸蔬菜",
+        text: "土豆、洋葱放入六成热油锅炸至八成熟捞出，铺入烤盘。",
+        tip: ""
+      },
+      {
+        title: "熟制鱼",
+        text: "油炸或炭烤鱼至熟透，放入烤盘素菜上。",
+        tip: ""
+      },
+      {
+        title: "炒料出汁",
+        text: "锅中放油加热，<span class='highlight'>小火</span>加入本品<span class='highlight'>120g</span>炒香，加<span class='highlight'>250ml清水</span>烧开。",
+        tip: "💡 120g款水量为250ml，保持合适浓稠度；切勿用180g款配比。"
+      },
+      {
+        title: "出餐",
+        text: "料汁淋鱼，撒葱花，可额外撒孜然粉与辣椒面增味。",
+        tip: ""
+      }
+    ]
+  },
+  {
+    id: 8,
+    name: "泡椒烤鱼调料 200g",
+    category: "烤鱼系列",
+    icon: "🐟",
+    tags: ["泡椒", "200g", "2-3斤鱼"],
+    ratio: "200g调料 + 400ml清水 | 适配2-3斤鱼",
+    steps: [
+      {
+        title: "腌鱼",
+        text: "准备<span class='highlight'>2-3斤食材</span>，鱼去鳞从背部剖开洗净，用<span class='highlight'>姜葱20g、料酒20g、盐5g、胡椒10g</span>腌制<span class='highlight'>5-10分钟</span>。",
+        tip: "💡 泡椒底料本身已含充足的酸辣风味，腌制时间可略短于其他口味。"
+      },
+      {
+        title: "熟制鱼（三选一）",
+        text: "<b>炭烤：</b>中火烤10-15分钟翻面；<b>油炸：</b>六七成热油炸至表皮金黄；<b>烤箱：</b>200°C烤20-25分钟。",
+        tip: "💡 泡椒风味与炭烤搭配极佳，炭香与泡椒酸香相辅相成。"
+      },
+      {
+        title: "备菜装盘",
+        text: "土豆、藕去皮切片，放入锅中<span class='highlight'>煮熟</span>（不要炸，泡椒口味用煮的素菜汤感更佳）捞出放入烤鱼盘。烤好的鱼放在配菜上，撒上辣椒圈、芝麻、葱段。",
+        tip: ""
+      },
+      {
+        title: "炒料出汁",
+        text: "锅中下油烧热，放葱姜蒜，将本品<span class='highlight'>200g</span>放入锅中<span class='highlight'>中小火炒香</span>（约1-2分钟），加入<span class='highlight'>400ml水</span>烧开成料汁。",
+        tip: "💡 400ml水（约1.5-2碗水）为标准配比，汤汁丰富，适合蘸食；若偏好浓稠可减至350ml。"
+      },
+      {
+        title: "出餐",
+        text: "料汁浇在烤好的鱼上，撒上<span class='highlight'>葱花、香菜、蒜末、小米辣</span>即可上桌。",
+        tip: ""
+      }
+    ]
+  },
+  {
+    id: 9,
+    name: "青花椒烤鱼调料 200g",
+    category: "烤鱼系列",
+    icon: "🐟",
+    tags: ["青花椒", "麻香", "200g"],
+    ratio: "200g调料 + 400ml清水 | 适配2-3斤鱼",
+    steps: [
+      {
+        title: "腌鱼",
+        text: "准备<span class='highlight'>2-3斤鱼</span>，去鳞背部剖开，用<span class='highlight'>姜葱20g、料酒20g、盐5g、胡椒10g</span>腌制<span class='highlight'>5-10分钟</span>。",
+        tip: "💡 青花椒麻感强烈，腌制时胡椒不要加太多，避免与青花椒香气冲突。"
+      },
+      {
+        title: "熟制鱼",
+        text: "炭烤、油炸或烤箱<span class='highlight'>200°C烤20-25分钟</span>至熟。",
+        tip: ""
+      },
+      {
+        title: "备菜装盘",
+        text: "土豆、藕片煮熟放入烤鱼盘，烤鱼放上方，撒芝麻、葱段点缀。",
+        tip: ""
+      },
+      {
+        title: "炒料出汁",
+        text: "锅中下油烧热，放葱姜蒜，加本品<span class='highlight'>200g中小火炒香</span>，加<span class='highlight'>400ml水</span>大火烧开。",
+        tip: "💡 青花椒含有天然麻素，高温下容易挥发，炒制时间不宜过长（1-2分钟即可），保留麻香。"
+      },
+      {
+        title: "出餐",
+        text: "料汁浇于鱼上，撒葱花、香菜、蒜末，可额外放少量新鲜青花椒增强麻感。",
+        tip: ""
+      }
+    ]
+  },
+  {
+    id: 10,
+    name: "麻辣香锅调料 200g",
+    category: "香锅系列",
+    icon: "🥘",
+    tags: ["麻辣", "香锅", "200g", "2-3人份"],
+    ratio: "200g调料 | 无需加水 | 适配2-3人份食材",
+    steps: [
+      {
+        title: "备食材",
+        text: "准备各类荤素食材（毛肚、鸭肠、虾、午餐肉、豆腐、藕片、花菜等）共<span class='highlight'>约500-800g</span>，分别<span class='highlight'>焯水或预炸至八成熟</span>，控干水分备用。",
+        tip: "💡 食材一定要预处理控干水分，避免锅中水分过多稀释料味，影响最终的干香效果。"
+      },
+      {
+        title: "炒料",
+        text: "锅中放<span class='highlight'>植物油100g</span>烧热，放葱姜蒜爆香，<span class='highlight'>小火</span>加入本品<span class='highlight'>200g</span>翻炒出红油香气（约1-2分钟）。",
+        tip: "💡 香锅的核心是「干香」，炒料时不加水，保持底料浓稠度，裹住食材才够香。"
+      },
+      {
+        title: "下食材",
+        text: "将预处理好的食材按照<span class='highlight'>难熟的先放、易熟的后放</span>的顺序依次入锅，大火翻炒均匀，确保每块食材都裹上料汁。",
+        tip: "💡 翻炒顺序：根茎类（土豆、藕）→肉类→豆制品→叶菜。全程大火，约2-3分钟。"
+      },
+      {
+        title: "调味出锅",
+        text: "根据口味可加少量<span class='highlight'>盐、糖</span>微调，撒上<span class='highlight'>炒熟的白芝麻、葱花</span>，盛入大盘即可上桌。",
+        tip: "💡 出锅前可淋少量香油，提升香气光泽度，卖相更佳。"
+      }
+    ]
+  },
+  {
+    id: 11,
+    name: "冒菜调料 260g",
+    category: "冒菜系列",
+    icon: "🍜",
+    tags: ["冒菜", "260g", "3斤食材"],
+    ratio: "🔑 <strong>标准配比：260g调料（锅底料120g + 碗底料140g）| 食材3斤 | 兑水3斤</strong>",
+    steps: [
+      {
+        title: "分包识别",
+        text: "本品含<span class='highlight'>两个子包</span>：<br>• <span class='highlight'>锅底料120g</span>：用于熬制汤底，在锅里煮<br>• <span class='highlight'>碗底料140g</span>：用于碗底调味，提前放入碗中",
+        tip: "💡 两包用法不同，一定要区分！锅底料负责汤底香气，碗底料负责个性化咸辣调味。"
+      },
+      {
+        title: "准备食材",
+        text: "准备各类冒菜食材（宽粉、鱼豆腐、午餐肉、毛肚、金针菇、菠菜等）共<span class='highlight'>3斤（约1500g）</span>，洗净切段备用。",
+        tip: "💡 食材3斤是标准参考量，可灵活调整；粉类吸水较多，份量可适当减少。"
+      },
+      {
+        title: "熬制汤底",
+        text: "锅中加<span class='highlight'>清水3斤（约1500ml）</span>，放入<span class='highlight'>锅底料120g</span>，大火烧开，转中小火熬制<span class='highlight'>5-8分钟</span>，让料充分溶于水中，汤底飘出红润香气。",
+        tip: "💡 水3斤（1500ml）对应锅底料120g，这是科学配比，汤底浓稠适中。水量过多则味淡，过少则太咸。"
+      },
+      {
+        title: "冒制食材",
+        text: "汤底沸腾后，<span class='highlight'>按食材成熟度分批冒制</span>：<br>• 难熟类（土豆、藕片）：先下，烫3-5分钟<br>• 肉类（午餐肉、鸭肠）：中途下，烫2-3分钟<br>• 易熟类（叶菜、豆腐）：最后下，烫1-2分钟捞出",
+        tip: "💡 「冒」的精髓是用漏勺将食材浸入滚汤中来回晃动，均匀受热；不要长时间煮，保持食材口感。"
+      },
+      {
+        title: "碗底调味",
+        text: "提前在碗中放入<span class='highlight'>碗底料140g</span>，食材冒好后捞入碗中，舀入适量<span class='highlight'>热汤150-200ml</span>，搅拌均匀，碗底料自然溶化。",
+        tip: "💡 碗底料中含有咸辣调料，可根据顾客口味增减用量（最低100g，最高180g），灵活调节。"
+      },
+      {
+        title: "出餐",
+        text: "撒上<span class='highlight'>葱花、芝麻、香菜</span>，可加少量香油、花椒油提味，即可出餐。",
+        tip: ""
+      }
+    ]
+  },
+  {
+    id: 12,
+    name: "火锅底料（牛油）500g",
+    category: "火锅系列",
+    icon: "🔥",
+    tags: ["牛油", "火锅", "500g", "3-8人"],
+    ratio: "3-5人：约350g底料 + 2kg汤底 | 5-8人：500g + 2kg",
+    steps: [
+      {
+        title: "准备锅具",
+        text: "选择直径<span class='highlight'>28-32cm的鸳鸯锅或圆锅</span>，加入约<span class='highlight'>2kg清水或骨汤</span>，骨汤可提升层次感（清水亦可）。",
+        tip: "💡 骨汤可提前熬制：猪筒骨2斤+冷水，大火烧开撇浮沫，转小火熬1小时，汤色乳白最佳。"
+      },
+      {
+        title: "炒制底料",
+        text: "单独用锅放少量<span class='highlight'>植物油50g</span>烧热，<span class='highlight'>小火</span>放入本品（3-5人份350g，5-8人份500g）<span class='highlight'>翻炒至牛油完全融化</span>（约2-3分钟），底料出红油飘香后，倒入主锅中。",
+        tip: "💡 单独炒化牛油底料再倒入锅中，比直接放锅里更均匀，避免底部糊锅。"
+      },
+      {
+        title: "调味汤底",
+        text: "大火烧开后，可根据口味加入：<span class='highlight'>醪糟1汤匙（增甜提香）、冰糖10-15g（平衡辣味）、盐少量</span>（底料本身已含盐，尝味后再加）。",
+        tip: "💡 火锅底料已有足够咸度，开始务必先尝味再决定是否加盐，避免过咸。"
+      },
+      {
+        title: "烫食",
+        text: "汤底沸腾后，按个人喜好放入各类食材烫食。建议顺序：<span class='highlight'>毛肚/鸭肠（15-20秒）→ 肉片（30秒）→ 豆腐/菌类（2-3分钟）→ 蔬菜（1分钟）</span>。",
+        tip: "💡 汤底熬久了盐分浓缩会越来越咸，可适时加入少量清水或骨汤稀释，保持最佳风味。"
+      }
+    ]
+  },
+  {
+    id: 13,
+    name: "火锅底料（清油）500g",
+    category: "火锅系列",
+    icon: "🔥",
+    tags: ["清油", "火锅", "500g", "较清爽"],
+    ratio: "3-5人：约350g底料 + 2kg汤底 | 5-8人：500g + 2kg",
+    steps: [
+      {
+        title: "准备锅具与汤底",
+        text: "锅中加<span class='highlight'>清水或鲜汤2kg</span>，清油底料适合搭配清鲜汤底，鸡汤效果尤佳。",
+        tip: "💡 清油底料油脂清爽，比牛油款热量略低，适合不爱牛油膻味的消费者。"
+      },
+      {
+        title: "放入底料",
+        text: "3-5人吃用本品<span class='highlight'>约350g</span>，5-8人用<span class='highlight'>500g</span>，直接加入清水/鲜汤中，大火烧开，转中火熬<span class='highlight'>5分钟</span>充分入味。",
+        tip: "💡 清油底料可直接下锅不需要单独炒化，操作比牛油款更简便。"
+      },
+      {
+        title: "调味",
+        text: "开锅后根据口味酌情添加：<span class='highlight'>葱段、香菇、番茄片</span>（增鲜）、<span class='highlight'>盐</span>（尝味后酌加）。",
+        tip: ""
+      },
+      {
+        title: "烫食",
+        text: "汤底沸腾后放入各类食材涮食，清油底料更凸显食材本味，适合涮<span class='highlight'>鲜虾、生蚝、海鲜类</span>等。",
+        tip: ""
+      }
+    ]
+  },
+  {
+    id: 14,
+    name: "麻辣烫底料 500g",
+    category: "麻辣烫系列",
+    icon: "🍢",
+    tags: ["麻辣烫", "500g", "约6斤食材"],
+    ratio: "500g料 + 清水约6斤（3kg）",
+    steps: [
+      {
+        title: "备菜",
+        text: "准备麻辣烫食材（宽粉、粉条、鱼豆腐、香肠、各类蔬菜等），洗净切段，部分食材可提前<span class='highlight'>焯水</span>备用。",
+        tip: "💡 500g底料可供约10-15碗麻辣烫使用（每碗食材约200-300g）。"
+      },
+      {
+        title: "炒料",
+        text: "锅中放<span class='highlight'>植物油约80g</span>烧热，<span class='highlight'>小火</span>加入底料<span class='highlight'>500g</span>翻炒至出红油、香气四溢（约2-3分钟）。",
+        tip: "💡 炒料阶段小火是必须的，大火会使辣椒焦糊，汤底发苦。"
+      },
+      {
+        title: "加水煮汤",
+        text: "加入<span class='highlight'>清水或骨汤约6斤（3000ml）</span>，大火烧开，转中小火继续熬制<span class='highlight'>10-15分钟</span>，汤底红亮飘香即可。",
+        tip: "💡 骨汤会让麻辣烫更鲜美；也可用清水，味道同样出色。熬制时间越长，汤底越醇厚。"
+      },
+      {
+        title: "烫菜",
+        text: "水沸后放入备好的食材，<span class='highlight'>煮熟即可</span>，不同食材时间不同：粉类3-5分钟，肉类2-3分钟，叶菜1分钟。",
+        tip: ""
+      },
+      {
+        title: "出餐",
+        text: "盛入碗中，可根据个人口味加入<span class='highlight'>葱花、香菜、蒜泥、芝麻酱、醋</span>等调味，美味即成。",
+        tip: ""
+      }
+    ]
+  },
+  {
+    id: 15,
+    name: "狼牙土豆调料 90g",
+    category: "小吃系列",
+    icon: "🥔",
+    tags: ["小吃", "土豆", "90g", "拌食"],
+    ratio: "90g调料 | 适配约1.5斤土豆",
+    steps: [
+      {
+        title: "处理土豆",
+        text: "将<span class='highlight'>1.5斤（约750g）土豆</span>去皮，用<span class='highlight'>波浪刀（锯齿刀）切成条状</span>（约1cm宽），放入清水中<span class='highlight'>浸泡10-15分钟</span>去除多余淀粉。",
+        tip: "💡 波浪刀切出的造型增加了表面积，炸制后更脆；浸泡去淀粉是脆口的关键。"
+      },
+      {
+        title: "油炸",
+        text: "锅中烧油至<span class='highlight'>六成热（约160-170°C）</span>，土豆条沥干水分（务必沥干！），下锅油炸<span class='highlight'>约2分钟</span>至表皮金黄略脆，捞出。",
+        tip: "💡 水分未沥干直接下锅容易炸锅溅油，极其危险！油温六成热（筷子入油微微冒泡）最合适，太高外焦内生，太低吸油软塌。"
+      },
+      {
+        title: "稍凉后拌料",
+        text: "土豆条捞出后<span class='highlight'>稍晾1-2分钟</span>（不要完全冷却），加入本品<span class='highlight'>90g</span>，再加入<span class='highlight'>适量蒜泥、葱花、小米辣、折耳根、香菜</span>等，翻拌均匀即可。",
+        tip: "💡 稍凉再拌，避免调料遇高温挥发香气；趁热拌入可使调料更好附着在土豆上。折耳根（鱼腥草）是点睛之笔，赋予特色风味。"
+      }
+    ]
+  },
+  {
+    id: 16,
+    name: "酸辣粉调料 40g/份",
+    category: "粉面系列",
+    icon: "🍜",
+    tags: ["酸辣粉", "40g/份", "单人份"],
+    ratio: "40g调料 + 骨汤或白开水150-200g | 煮好粉条2-3两",
+    steps: [
+      {
+        title: "准备食材",
+        text: "准备<span class='highlight'>2-3两（100-150g）</span>提前泡发并煮好的<span class='highlight'>红薯粉条</span>，备好<span class='highlight'>花生、芝麻、榨菜、葱花、香菜、醋</span>等配料。",
+        tip: "💡 红薯粉条需提前用温水泡发1-2小时，再入开水锅煮3-5分钟至熟，口感Q弹不发硬。"
+      },
+      {
+        title: "碗底兑汤",
+        text: "碗中放入本品<span class='highlight'>40g</span>，加入<span class='highlight'>骨汤或白开水150-200g</span>，搅拌至调料完全溶解。",
+        tip: "💡 骨汤鲜味更足；150g汤偏稠，200g偏清爽，按顾客口味调节。"
+      },
+      {
+        title: "放入粉条",
+        text: "将煮好的粉条放入碗中，根据个人口味加入<span class='highlight'>腌菜、黄豆、醋</span>（醋是酸辣粉的灵魂，建议加量：约10-15ml），搅拌均匀。",
+        tip: ""
+      },
+      {
+        title: "出餐",
+        text: "撒上花生、芝麻、葱花、香菜，可加<span class='highlight'>辣椒油</span>按需调辣即可出餐。",
+        tip: "💡 花生要炒脆或炸脆后再加，软花生口感差，影响层次。"
+      }
+    ]
+  },
+  {
+    id: 17,
+    name: "重庆小面调料",
+    category: "粉面系列",
+    icon: "🍜",
+    tags: ["重庆小面", "单人份", "快手"],
+    ratio: "1包调料 | 煮好面2-3两 | 加面汤适量",
+    steps: [
+      {
+        title: "煮面",
+        text: "锅中烧水至沸腾，下入<span class='highlight'>2-3两（100-150g）面条</span>（细碱面最正宗），煮至<span class='highlight'>七八成熟</span>（面条中间略有白心），根据个人喜好加入青菜叶同煮。",
+        tip: "💡 重庆小面用细碱面，口感爽滑；不喜碱面可用普通挂面，但风味略有差异。"
+      },
+      {
+        title: "调料兑汤",
+        text: "将本品<span class='highlight'>调料包完整倒入碗中</span>，加入<span class='highlight'>适量面汤</span>（约100-150ml），搅拌均匀至调料充分溶解。",
+        tip: "💡 用煮面的面汤（碱水）调开调料，比清水更增面香，是重庆小面的传统做法。"
+      },
+      {
+        title: "出餐",
+        text: "将面与青菜捞入调好料的碗中，根据个人口味撒上<span class='highlight'>葱花</span>，可额外加<span class='highlight'>花生碎、芽菜</span>增香，即可享用。",
+        tip: "💡 芽菜是重庆小面不可缺少的灵魂配料，建议标配提供。"
+      }
+    ]
+  },
+  {
+    id: 18,
+    name: "藤椒酱调料（米线）",
+    category: "粉面系列",
+    icon: "🍜",
+    tags: ["藤椒", "米线", "40g/份"],
+    ratio: "40g藤椒调料 + 高汤300g | 米线300g",
+    steps: [
+      {
+        title: "准备碗底",
+        text: "取本品<span class='highlight'>40g藤椒调料</span>放入碗中（可根据个人口味偏好酌情增减），加入<span class='highlight'>姜蒜水少量、高汤300g</span>搅匀备用。",
+        tip: "💡 姜蒜水做法：姜蒜末加少量温水浸泡10分钟，滤出液体即是姜蒜水，提鲜去腥。"
+      },
+      {
+        title: "煮米线",
+        text: "将<span class='highlight'>300g米线</span>放入沸水中煮熟（干米线约3-5分钟，鲜米线约1-2分钟），捞入备好的碗中。",
+        tip: "💡 干米线需提前用温水泡发1小时再煮；鲜米线直接下锅，口感更Q弹。"
+      },
+      {
+        title: "出餐",
+        text: "撒上<span class='highlight'>葱花</span>，可加<span class='highlight'>木耳、豆芽、香菜</span>等配菜，即可食用。",
+        tip: "💡 藤椒酱含有天然麻素，冷了麻感会减弱，建议尽快食用以享受最佳口感。"
+      }
+    ]
+  },
+  {
+    id: 19,
+    name: "凉拌/凉面调料",
+    category: "凉菜系列",
+    icon: "🥗",
+    tags: ["凉拌", "凉面", "开袋即用"],
+    ratio: "按份量使用 | 每份约20-30g | 适配荤素食材300g",
+    steps: [
+      {
+        title: "备食材",
+        text: "准备好<span class='highlight'>300g熟鸡或其它荤菜素菜</span>（口水鸡、夫妻肺片、凉面、黄瓜丝、豆芽等均可），放入大碗中。",
+        tip: "💡 荤菜建议先卤好或白煮好，冷却后再拌，口感最佳。"
+      },
+      {
+        title: "加调料",
+        text: "将本品<span class='highlight'>开袋直接使用</span>（已是成品调料，无需炒制），均匀淋在食材上。调料<span class='highlight'>油料分布均匀，上色快，颜色红亮</span>。",
+        tip: "💡 先淋油再淋料汁，让油脂先包裹食材，后续酱汁更好附着，味道更融合。"
+      },
+      {
+        title: "出餐",
+        text: "加入<span class='highlight'>小米辣、蒜末、葱花</span>等即可出餐，操作简单，味道稳定。",
+        tip: "💡 可搭配花生碎、芝麻、香菜，增加口感层次，门店日均可出几百碗。"
+      }
+    ]
+  },
+  {
+    id: 20,
+    name: "香辛料粉 1kg",
+    category: "工业原料",
+    icon: "🌿",
+    tags: ["香辛料", "1kg", "增香用途"],
+    ratio: "按配方使用 | 用于龙虾、卤味、香锅增香",
+    steps: [
+      {
+        title: "使用场景",
+        text: "本品为<span class='highlight'>复合香辛料粉</span>，主要用于以下产品中的<span class='highlight'>增香提味</span>：龙虾（小龙虾炒制最后阶段）、卤味（加入卤汤增香）、香锅（炒料阶段加入）。",
+        tip: "💡 本品为增香辅料，使用量不宜过多，一般为主料用量的1-3%。"
+      },
+      {
+        title: "龙虾用法",
+        text: "小龙虾炒制快出锅前<span class='highlight'>30秒</span>，撒入<span class='highlight'>约5-8g香辛料粉</span>（每斤龙虾），快速翻炒均匀即出锅，香气更浓郁。",
+        tip: ""
+      },
+      {
+        title: "卤味用法",
+        text: "每<span class='highlight'>10斤卤水</span>中加入<span class='highlight'>约15-20g香辛料粉</span>，与卤料包同煮，增加卤味香气层次。",
+        tip: ""
+      },
+      {
+        title: "香锅用法",
+        text: "在炒香锅料汁阶段（食材下锅前），加入<span class='highlight'>约3-5g香辛料粉</span>翻炒增香。",
+        tip: ""
+      }
+    ]
+  },
+  {
+    id: 21,
+    name: "番茄火锅底料",
+    category: "火锅系列",
+    icon: "🍅",
+    tags: ["番茄", "火锅", "不辣", "老人小孩"],
+    ratio: "1袋 + 清水约2-3斤 | 或加鲜番茄片增鲜",
+    steps: [
+      {
+        title: "准备汤底",
+        text: "将本品<span class='highlight'>开袋后倒入锅中</span>，加入<span class='highlight'>清水约3斤（1500ml）</span>，大火烧开。",
+        tip: "💡 番茄底料本身已有酸甜鲜味，无需再加太多调料。"
+      },
+      {
+        title: "增鲜配料（可选）",
+        text: "根据个人口味可添加：<span class='highlight'>鲜番茄片2-3片（增加新鲜番茄酸香）、葱段、香菇2-3朵</span>，烧沸后一同熬制5分钟。",
+        tip: "💡 加鲜番茄片可使汤底更清鲜自然，层次更丰富；香菇增加鲜味深度。"
+      },
+      {
+        title: "烫食",
+        text: "汤底沸腾后即可烫食各类菜品。番茄底料适合搭配：<span class='highlight'>肥牛、虾滑、豆腐、蔬菜</span>等清淡食材，凸显食材本味。",
+        tip: ""
+      }
+    ]
+  }
+];
+
+// ===================== 分类统计 =====================
+const categories = [...new Set(products.map(p => p.category))];
+
+// ===================== 渲染逻辑 =====================
+function renderFilterBar() {
+  const bar = document.getElementById('filterBar');
+  bar.innerHTML = '';
+  const allBtn = document.createElement('button');
+  allBtn.className = 'filter-btn active';
+  allBtn.textContent = '全部';
+  allBtn.dataset.cat = '';
+  allBtn.onclick = () => setFilter('');
+  bar.appendChild(allBtn);
+
+  categories.forEach(cat => {
+    const btn = document.createElement('button');
+    btn.className = 'filter-btn';
+    btn.textContent = cat;
+    btn.dataset.cat = cat;
+    btn.onclick = () => setFilter(cat);
+    bar.appendChild(btn);
+  });
+}
+
+let currentFilter = '';
+let currentSearch = '';
+
+function setFilter(cat) {
+  currentFilter = cat;
+  document.querySelectorAll('.filter-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.cat === cat);
+  });
+  applyFilter();
+}
+
+function doSearch(val) {
+  currentSearch = val.trim().toLowerCase();
+  applyFilter();
+}
+
+function highlight(text, kw) {
+  if (!kw) return text;
+  const re = new RegExp(`(${kw.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'gi');
+  return text.replace(re, '<span class="hl">$1</span>');
+}
+
+function applyFilter() {
+  let visible = 0;
+  products.forEach(p => {
+    const card = document.getElementById('card-' + p.id);
+    const matchCat = !currentFilter || p.category === currentFilter;
+    let matchKw = true;
+    if (currentSearch) {
+      const stepsText = p.steps.map(s => s.title + s.text + s.tip).join(' ').replace(/<[^>]+>/g, '');
+      const full = (p.name + p.category + p.tags.join(' ') + stepsText + p.ratio).toLowerCase();
+      matchKw = full.includes(currentSearch);
+    }
+    if (matchCat && matchKw) {
+      card.classList.remove('hidden');
+      visible++;
+      // 高亮
+      if (currentSearch) {
+        card.querySelectorAll('.step-text, .card-name, .ratio-box').forEach(el => {
+          // skip, handled via render
+        });
+      }
+    } else {
+      card.classList.add('hidden');
+    }
+  });
+  document.getElementById('total').textContent = visible;
+  document.getElementById('noResult').style.display = visible === 0 ? 'block' : 'none';
+}
+
+function renderCards() {
+  const grid = document.getElementById('grid');
+  grid.innerHTML = '';
+  products.forEach(p => {
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.id = 'card-' + p.id;
+
+    const tagsHtml = p.tags.map((t,i) => {
+      let cls = 'tag';
+      if (i === 0) cls += ' orange';
+      else if (t.includes('不辣') || t.includes('老人')) cls += ' green';
+      else if (t.includes('斤') || t.includes('人份')) cls += ' blue';
+      return `<span class="${cls}">${t}</span>`;
+    }).join('');
+
+    const stepsHtml = p.steps.map((s, i) => `
+      <li class="step-item">
+        <span class="step-num">${i+1}</span>
+        <div>
+          <div class="step-text"><b>${s.title}：</b>${s.text}</div>
+          ${s.tip ? `<div class="step-text tip">${s.tip}</div>` : ''}
+        </div>
+      </li>
+    `).join('');
+
+    const saved = localStorage.getItem('note-' + p.id) || '';
+
+    card.innerHTML = `
+      <div class="card-header">
+        <div class="card-icon">${p.icon}</div>
+        <div class="card-meta">
+          <div class="card-name">${p.name}</div>
+          <div class="card-tags">${tagsHtml}</div>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="ratio-box">⚖️ 配比参考：${p.ratio}</div>
+        <div class="steps-title" style="margin-top:12px">操作步骤</div>
+        <ul class="step-list">${stepsHtml}</ul>
+      </div>
+      <div class="card-footer">
+        <div class="edit-label">✏️ 门店备注（可编辑，自动保存）</div>
+        <textarea class="edit-area" id="note-${p.id}" placeholder="在此记录门店调整心得、特殊配比、顾客反馈…" onchange="saveNote(${p.id})">${saved}</textarea>
+      </div>
+    `;
+    grid.appendChild(card);
+  });
+}
+
+function saveNote(id) {
+  const val = document.getElementById('note-' + id).value;
+  localStorage.setItem('note-' + id, val);
+}
+
+function renderStats() {
+  const bar = document.getElementById('statsBar');
+  const catCount = {};
+  products.forEach(p => { catCount[p.category] = (catCount[p.category] || 0) + 1; });
+  let html = `<div class="stat-chip">产品总数 <span>${products.length}</span> 款</div>`;
+  Object.entries(catCount).forEach(([cat, cnt]) => {
+    html += `<div class="stat-chip">${cat} <span>${cnt}</span> 款</div>`;
+  });
+  bar.innerHTML = html;
+}
+
+// ===================== 初始化 =====================
+renderFilterBar();
+renderCards();
+renderStats();
+document.getElementById('total').textContent = products.length;
+
+// 回到顶部按钮
+window.addEventListener('scroll', () => {
+  const btn = document.getElementById('backTop');
+  btn.style.display = window.scrollY > 300 ? 'flex' : 'none';
+});
+
+// 自动保存监听（输入时也触发）
+document.querySelectorAll('.edit-area').forEach(el => {
+  el.addEventListener('input', () => {
+    const id = el.id.replace('note-', '');
+    saveNote(id);
+  });
+});
+</script>
+</body>
+</html>
